@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intern Guide - Category System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff4757;
+            --secondary: #2f3542;
+            --bg: #f5f6fa;
+        }
+        body { font-family: 'Pyidaungsu', sans-serif; background: var(--bg); margin: 0; padding: 15px; }
+        
+        header { text-align: center; padding: 25px 0; background: white; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border-bottom: 5px solid var(--primary); }
+
+        /* ခလုတ်အကြီး ၄ ခု စီစဉ်ပုံ */
+        .main-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 30px;
+        }
+        .main-card {
+            background: white; border-radius: 20px; padding: 25px 15px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05); border: 1px solid #eee;
+        }
+        .main-card:active { transform: scale(0.95); background: #fff1f2; }
+        .main-card i { font-size: 35px; margin-bottom: 15px; color: var(--primary); }
+        .main-card p { margin: 0; font-weight: bold; font-size: 15px; line-height: 1.4; color: var(--secondary); }
+
+        /* ခေါင်းစဉ်အသေး (Sub-buttons) */
+        .sub-list { display: none; margin-top: 10px; animation: fadeIn 0.4s; }
+        .sub-btn {
+            background: white; border-radius: 12px; padding: 15px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 15px; cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.03); border-left: 6px solid var(--primary);
+        }
+        .sub-btn p { margin: 0; font-weight: bold; font-size: 14px; }
+
+        /* Floating Add Buttons */
+        .add-btn { background: var(--secondary); color: white; border: none; padding: 10px 15px; border-radius: 10px; font-weight: bold; margin-bottom: 20px; width: 100%; cursor: pointer; }
+
+        /* View Layouts */
+        #detail-view { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); z-index: 1000; overflow-y: auto; padding: 20px; box-sizing: border-box; }
+        .back-nav { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .btn-round { background: white; border: none; width: 45px; height: 45px; border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; }
+
+        .admin-panel { background: white; padding: 20px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        textarea { width: 100%; height: 120px; padding: 15px; border-radius: 12px; border: 1px solid #eee; font-size: 16px; box-sizing: border-box; background: #fafafa; }
+        .save-btn { background: var(--primary); color: white; border: none; padding: 16px; width: 100%; border-radius: 12px; margin-top: 15px; font-weight: bold; cursor: pointer; font-size: 16px; }
+
+        .step-card { background: white; padding: 20px; border-radius: 20px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .step-img { width: 100%; border-radius: 12px; margin-top: 10px; }
+
+        #loading { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(255,255,255,0.9); z-index: 2000; align-items: center; justify-content: center; flex-direction: column; font-weight: bold; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div id="loading"><p>Cloud သို့ ချိတ်ဆက်နေပါသည်...</p ></div>
+
+<header>
+    <h2 style="margin:0;">INTERN GUIDE SYSTEM</h2>
+</header>
+
+<div class="main-grid" id="main-menu">
+    <div class="main-card" onclick="toggleSub('စာရင်းတွက်နည်းများ')">
+        <i class="fas fa-calculator"></i>
+        <p>စာရင်းတွက်ဆိုင်ရာ<br>နည်းလမ်းများ</p >
+    </div>
+    <div class="main-card" onclick="toggleSub('Replyဖြေနည်းများ')">
+        <i class="fas fa-comment-dots"></i>
+        <p>Reply နှင့်ဆိုင်သော<br>နည်းလမ်းများ</p >
+    </div>
+    <div class="main-card" onclick="toggleSub('Scanနှင့်လမ်းကြောင်း')">
+        <i class="fas fa-qrcode"></i>
+        <p>Scan ဖတ်ခြင်းနှင့်<br>လမ်းကြောင်းကြည့်နည်း</p >
+    </div>
+    <div class="main-card" onclick="toggleSub('ပစ္စည်းစစ်ဆေးခြင်း')">
+        <i class="fas fa-boxes-packing"></i>
+        <p>ပစ္စည်းစစ်ဆေးခြင်း<br>နည်းလမ်းများ</p >
+    </div>
+</div>
+
+<div id="sub-section" style="display:none;">
+    <h3 id="sub-title" style="margin-bottom: 15px;"></h3>
+    <button class="add-btn" onclick="addNewMethod()">+ နည်းလမ်းသစ်ထည့်ရန်</button>
+    <div id="sub-buttons"></div>
+    <button class="add-btn" style="background:#888; margin-top:20px;" onclick="location.reload()">Back to Menu</button>
+</div>
+
+<div id="detail-view">
+    <div class="back-nav">
+        <button class="btn-round" onclick="closeDetail()"><i class="fas fa-arrow-left"></i></button>
+        <h3 id="current-method-title" style="margin:0;"></h3>
+    </div>
+
+    <div class="admin-panel">
+        <label style="font-weight:bold;">အဆင့်သစ် ထည့်သွင်းရန်</label>
+        <textarea id="text-input" placeholder="ဒီနေရာမှာ စာရိုက်ပါ..."></textarea>
+        <input type="file" id="file-input" accept="image/*" style="margin-top:15px; width:100%;">
+        <button class="save-btn" onclick="uploadData()">☁️ SAVE TO CLOUD</button>
+    </div>
+
+    <div id="display-area"></div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycby6CvZFznnqlcUje9b4K1v2J5Ohu6aOPlo0xtyxiKXLePScCTT5YaKnEsHMpFtFozPjbw/exec';
+    let allData = [];
+    let currentMainCategory = "";
+    let currentSubMethod = "";
+
+    function init() {
+        showLoading(true);
+        fetch(scriptURL).then(res => res.json()).then(data => {
+            allData = data;
+            showLoading(false);
+            if(currentMainCategory) toggleSub(currentMainCategory); // Refresh ဖြစ်ရင် လက်ရှိနေရာမှာပဲနေမယ်
+        });
+    }
+
+    // ခေါင်းစဉ်အကြီးကို နှိပ်တဲ့အခါ
+    function toggleSub(mainCat) {
+        currentMainCategory = mainCat;
+        document.getElementById('main-menu').style.display = 'none';
+        document.getElementById('sub-section').style.display = 'block';
+        document.getElementById('sub-title').innerText = mainCat;
+        
+        renderSubButtons();
+    }
+
+    function renderSubButtons() {
+        const container = document.getElementById('sub-buttons');
+        container.innerHTML = "";
+        
+        // အဲ့ဒီ Category ကြီးအောက်မှာရှိတဲ့ နည်းလမ်းခေါင်းစဉ်လေးတွေကို ရှာမယ်
+        // နာမည်ပေးပုံစံကို "CategoryName | MethodName" လို့ သတ်မှတ်မယ်
+        const methods = [...new Set(allData
+            .filter(item => item.category.startsWith(currentMainCategory + " | "))
+            .map(item => item.category.split(" | ")[1]))];
+
+        methods.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'sub-btn';
+            div.innerHTML = `<i class="fas fa-file-alt"></i><p>${m}</p >`;
+            div.onclick = () => openMethod(m);
+            container.appendChild(div);
+        });
+    }
+
+    function addNewMethod() {
+        const mName = prompt("နည်းလမ်းအမည်သစ် ရိုက်ပါ (ဥပမာ- အလီပေးအိတ်ကပ်နည်း):");
+        if (mName) openMethod(mName);
+    }
+
+    function openMethod(methodName) {
+        currentSubMethod = methodName;
+        document.getElementById('detail-view').style.display = 'block';
+        document.getElementById('current-method-title').innerText = methodName;
+        renderSteps();
+    }
+
+    function uploadData() {
+        const text = document.getElementById('text-input').value;
+        const file = document.getElementById('file-input').files[0];
+        if(!text && !file) return;
+
+        showLoading(true);
+        const fullCategoryName = `${currentMainCategory} | ${currentSubMethod}`;
+        
+        if(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => sendToCloud(fullCategoryName, text, e.target.result);
+            reader.readAsDataURL(file);
+        } else {
+            sendToCloud(fullCategoryName, text, "");
+        }
+    }
+
+    function sendToCloud(cat, txt, img) {
+        fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ category: cat, text: txt, img: img }) })
+        .then(() => {
+            document.getElementById('text-input').value = "";
+            document.getElementById('file-input').value = "";
+            setTimeout(init, 2500);
+        });
+    }
+
+    function renderSteps() {
+        const container = document.getElementById('display-area');
+        container.innerHTML = "";
+        const fullCat = `${currentMainCategory} | ${currentSubMethod}`;
+        const filtered = allData.filter(item => item.category === fullCat);
+        
+        filtered.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'step-card';
+            div.innerHTML = `<strong>Step ${index + 1}</strong><p style="margin:10px 0;">${item.text}</p >`;
+            if(item.img && item.img.startsWith("data:image")) {
+                div.innerHTML += `< img src="${item.img}" class="step-img">`;
+            }
+            container.appendChild(div);
+        });
+    }
+
+    function showLoading(s) { document.getElementById('loading').style.display = s ? 'flex' : 'none'; }
+    function closeDetail() { document.getElementById('detail-view').style.display = 'none'; }
+
+    init();
+</script>
+</body>
+</html>
